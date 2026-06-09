@@ -359,7 +359,7 @@
         <!-- DBCA and Police Reference Numbers -->
         <div class="reference-numbers">
             <div class="reference-number">
-                <strong>DBCA Reference No.</strong> {{ certificate_number }}
+                <strong>Certificate No.</strong> {{ certificate_number }}
             </div>
             <div class="reference-number">
                 <strong>Police Reference No.</strong> {{ police_reference_number }}
@@ -384,10 +384,17 @@
                     (a) Receipt of Evidence:
                 </div>
                 <div class="section-content blue-border">
-                    I received for examination <strong>{{ quantity_of_bags }}</strong> sealed drug
-                    movement bag(s), tag number(s) <strong>{{ tag_numbers }}</strong>, containing a
-                    <strong>{{ description }}</strong> marked <strong>{{ defendant }}</strong> from
-                    <strong>{{ police_officer }}</strong> on <strong>{{ receipt_date }}</strong>.
+                    {% if quantity_of_bags == 1 %}
+                    I received for examination {{ quantity_of_bags_words }} sealed drug
+                    movement bag, tag number {{ tag_numbers }}, containing a
+                    {{ description }} marked <strong>{{ defendant }}</strong> from
+                    {{ police_officer }} on {{ receipt_date }}.
+                    {% else %}
+                    I received for examination {{ quantity_of_bags_words }} sealed drug
+                    movement bags, tag numbers {{ tag_numbers }}, containing a
+                    {{ description }} marked <strong>{{ defendant }}</strong> from
+                    {{ police_officer }} on {{ receipt_date }}.
+                    {% endif %}
                 </div>
             </div>
 
@@ -402,7 +409,17 @@
                     with the following result:
                 </div>
                 <div class="section-content green-border">
-                    {{ result }}
+                    I identified the items as <em>{{ species_name }}</em>.
+                    <br>
+                    {% if quantity_of_bags == 1 %}
+                    The plant was sealed in a new drug movement bag, tag number
+                    <strong>{{ new_tag_numbers }}</strong>. This bag was handed over to
+                    <strong>{{ receiving_officer }}</strong> who was present during the examination.
+                    {% else %}
+                    The plants were sealed in new drug movement bags, tag numbers
+                    <strong>{{ new_tag_numbers }}</strong>. These bags were handed over to
+                    <strong>{{ receiving_officer }}</strong> who was present during the examination.
+                    {% endif %}
                 </div>
             </div>
 
