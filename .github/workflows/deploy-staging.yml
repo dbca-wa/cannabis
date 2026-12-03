@@ -84,6 +84,9 @@ jobs:
           echo "VERSION=${VERSION}" >> $GITHUB_OUTPUT
           echo "Build version: ${VERSION}"
 
+      - name: Compute weekly OS package refresh key
+        id: refresh
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - name: Build and push Frontend image (per-arch)
         uses: docker/build-push-action@v6
         with:
@@ -91,11 +94,13 @@ jobs:
           file: ./frontend/Dockerfile
           platforms: linux/${{ matrix.arch }}
           push: true
+          pull: true
           provenance: false
           sbom: false
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-frontend:test-${{ matrix.arch }}
           build-args: |
+            OS_PACKAGES_REFRESHED=${{ steps.refresh.outputs.week }}
             VITE_VERSION=${{ steps.sha.outputs.VERSION }}
             VITE_SENTRY_DSN=${{ secrets.SENTRY_DSN }}
           cache-from: type=gha,scope=frontend-staging-${{ matrix.arch }}
@@ -170,14 +175,20 @@ jobs:
         id: sha
         run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
+      - name: Compute weekly OS package refresh key
+        id: refresh
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - name: Build and push Backend image (per-arch)
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           platforms: linux/${{ matrix.arch }}
           push: true
+          pull: true
           provenance: false
           sbom: false
+          build-args: |
+            OS_PACKAGES_REFRESHED=${{ steps.refresh.outputs.week }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-backend:test-${{ matrix.arch }}
           cache-from: type=gha,scope=backend-staging-${{ matrix.arch }}
