@@ -118,9 +118,17 @@ def _id_param(params, name):
         raise ValidationError({name: f"'{raw}' is not a valid {name} id."})
 
 
+LEGACY_REVIEW_DETERMINATIONS = ("mixed", "pending")
+NEEDS_REVIEW = "needs_review"
+
+
 def _apply_filters(queryset, params):
     """Apply query parameter filters to the case queryset."""
     phase = params.get("phase")
+    # "Needs review" is offered alongside the phases in the State filter.
+    needs_review = params.get("needs_review") == "true" or phase == NEEDS_REVIEW
+    if phase == NEEDS_REVIEW:
+        phase = None
     if phase:
         # Cases with at least one form in the requested phase.
         queryset = queryset.filter(forms__phase=phase).distinct()
@@ -177,6 +185,14 @@ def _apply_filters(queryset, params):
         if search.isdigit():
             search_q = search_q | Q(pk=int(search))
         queryset = queryset.filter(search_q).distinct()
+
+    # Imported cases whose old certificate did not say which result applies to
+    # which bag (or stated none): a person sets each bag's result.
+    if needs_review:
+        queryset = queryset.filter(
+            is_legacy=True,
+            forms__bags__assessment__determination__in=LEGACY_REVIEW_DETERMINATIONS,
+        ).distinct()
 
     # Tag number search — filters cases whose forms have bags matching the tag
     tag_search = params.get("tag_search")
