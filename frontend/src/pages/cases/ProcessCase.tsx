@@ -69,6 +69,9 @@ const buildCaseData = (
 	certificates: form.certificate ? [form.certificate] : [],
 	phase: form.phase ?? "assessment",
 	formId: form.id,
+	// Set on forms imported from the old system, which issued their certificates
+	legacy_certificate_number: form.legacy_certificate_number ?? "",
+	is_legacy: caseObj.is_legacy ?? false,
 	// Officers and station from the case
 	requesting_officer_id:
 		caseObj.requesting_officer_id ?? caseObj.requesting_officer ?? null,

@@ -127,11 +127,16 @@ export const deriveCaseSectionFlags = (
 			? true
 			: forms.every((form) => (form.bags?.length ?? 0) > 0);
 
+	// A bag on a form imported from the old system may have no recorded result
+	// (the source never stated one). Its certificate was issued there, so the
+	// assessment is finished and there is nothing left to determine.
 	const allBagsAssessed =
 		hasForms &&
 		forms!.every((form) => {
 			const bags = (form.bags ?? []) as BagWithAssessment[];
-			return bags.length > 0 && bags.every(isBagAssessed);
+			return (
+				bags.length > 0 && (isLegacyForm(form) || bags.every(isBagAssessed))
+			);
 		});
 
 	// A form imported from the old system was certified there, so it counts as

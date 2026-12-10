@@ -101,6 +101,30 @@ def ensure_case_deletable(case) -> None:
         )
 
 
+def can_delete_legacy_case(user) -> bool:
+    """True when ``user`` may delete a case imported from the old system.
+
+    Legacy cases hold the only copy of certificates the old system issued, some
+    of which may have been presented in court, so only maintainers may remove
+    them.
+    """
+    return bool(getattr(user, "is_maintainer", False))
+
+
+def ensure_legacy_case_deletable(case, user) -> None:
+    """Guard against deleting an imported case unless the user is a maintainer.
+
+    Raises:
+        PermissionDenied: If the case is legacy and the user is not a maintainer.
+    """
+    from rest_framework.exceptions import PermissionDenied
+
+    if case.is_legacy and not can_delete_legacy_case(user):
+        raise PermissionDenied(
+            "Cases imported from the old system can only be deleted by a maintainer."
+        )
+
+
 def ensure_form_editable(form, user) -> None:
     """Guard against edits to a completed Priority 3 form.
 
