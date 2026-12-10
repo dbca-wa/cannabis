@@ -143,5 +143,6 @@ The import reports, and the Settings page shows:
 
 - certificates whose result text does not say which bag had which result; their
   bags hold the legacy value "mixed";
-- certificates with no result in the source (bags left pending);
+- certificates whose source does not state a result, usually because the
+  narrative only describes resealing (bags left pending);
 - case numbers already used by cases made in the app (not imported).

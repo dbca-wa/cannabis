@@ -79,7 +79,7 @@ class Command(BaseCommand):
                 report.unsplit_certificates,
             ),
             (
-                "certificates whose source result is blank",
+                "certificates whose source does not state a result",
                 report.unassessed_certificates,
             ),
             ("case numbers already used by cases made in the app", report.conflicts),

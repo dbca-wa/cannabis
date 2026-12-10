@@ -84,7 +84,7 @@ const describeRun = (run: LegacyImportRun): string[] => {
 		);
 	if (summary.certificates_without_result)
 		lines.push(
-			`${summary.certificates_without_result} certificate(s) have no result in the source`
+			`${summary.certificates_without_result} certificate(s) do not state a result in the source (bags left pending)`
 		);
 	if (summary.reconcile)
 		lines.push(
