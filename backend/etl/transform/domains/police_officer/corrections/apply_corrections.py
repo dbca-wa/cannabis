@@ -45,7 +45,8 @@ class RankNameCorrector:
                     key = f"{correction['row_id']}_{correction['officer_type']}"
                     self.corrections[key] = correction
 
-            self.logger.info(f"Loaded {len(self.corrections)} ready corrections")
+            # Loaded once per source row, so kept out of the INFO log.
+            self.logger.debug(f"Loaded {len(self.corrections)} ready corrections")
 
         except Exception as e:
             self.logger.error(f"Error loading corrections: {e}")
