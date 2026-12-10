@@ -84,6 +84,11 @@ const STAGES: Stage[] = [
 		summary: "What prints on the certificate, and why",
 	},
 	{
+		id: "old-system",
+		title: "Cases from the old system",
+		summary: "Imported certificates, and setting results to review",
+	},
+	{
 		id: "records",
 		title: "Officers, stations and defendants",
 		summary: "Correct, merge or delete them",
@@ -349,6 +354,10 @@ const GLOSSARY: [string, string][] = [
 	[
 		"Legacy Botanist",
 		"A botanist from older records, hidden from the selection list while their past cases stay intact.",
+	],
+	[
+		"Legacy case",
+		"A case brought across from the old Access system. Its certificates were issued there, so no new certificate is made, and its Old certificate record shows what was recorded.",
 	],
 	[
 		"Merge",
@@ -1380,6 +1389,88 @@ const Guide = () => {
 									</p>
 								</div>
 							</div>
+						</Section>
+
+						<hr />
+
+						{/* Cases from the old system */}
+						<Section id="old-system">
+							<p>
+								Every certificate the old Access system issued, up to
+								certificate 4842, has been brought across as a case. These cases
+								are already <strong>Complete</strong>: the old system issued and
+								invoiced their certificates.
+							</p>
+							<ul>
+								<li>
+									On the <Ui>Cases</Ui> list they show <Ui>Old system</Ui> under{" "}
+									<Ui>Created</Ui>, and the number of old certificates in grey
+									under <Ui>Certificates</Ui>. Hover over it to see the
+									certificate numbers.
+								</li>
+								<li>
+									Each form shows <Ui>Legacy #</Ui> and the old certificate
+									number. A case with several old certificates has a form for
+									each, and a certificate with more than five bags is split
+									across forms; click a form&apos;s tab to see it.
+								</li>
+								<li>
+									The <Ui>Certificates</Ui> section says the certificate was
+									issued by the old system. No new certificate can be made for
+									these forms, because the original may have been presented in
+									court.
+								</li>
+								<li>
+									Under <Ui>Priority Form Assessment</Ui>, the{" "}
+									<Ui>Old certificate record</Ui> panel shows the old
+									certificate exactly as it was recorded, including{" "}
+									<Ui>Result (Section B)</Ui> and{" "}
+									<Ui>Other Matters (Section C)</Ui>.
+								</li>
+								<li>
+									Only a maintainer can delete one of these cases, so the{" "}
+									<Ui>Delete case</Ui> button does not appear for anyone else.
+								</li>
+							</ul>
+							<h3>Setting results the old certificate left unclear</h3>
+							<p>
+								A few old certificates do not say which result applies to which
+								bag, contradict themselves (for example Section B says Cannabis
+								sativa and Section C says the bag could not be identified), or
+								give no result at all. Their bags wait for a person to set the
+								result from the old certificate.
+							</p>
+							<ol>
+								<li>
+									On the <Ui>Cases</Ui> page, choose{" "}
+									<Ui>Imported: needs review</Ui> in the <Ui>All States</Ui>{" "}
+									filter.
+								</li>
+								<li>
+									Open a case and find the form whose{" "}
+									<Ui>Old certificate record</Ui> panel is highlighted. Check
+									each form&apos;s tab if the case has more than one.
+								</li>
+								<li>
+									Read <Ui>Result (Section B)</Ui> and{" "}
+									<Ui>Other Matters (Section C)</Ui> in the panel.
+								</li>
+								<li>
+									For each bag marked{" "}
+									<Ui>Needs review: set the result from the old certificate</Ui>
+									, click <Ui>Edit</Ui>, choose the result under{" "}
+									<Ui>Determination</Ui> and click <Ui>Update</Ui>.
+								</li>
+							</ol>
+							<Tip>
+								If the old certificate cannot settle it, ask the approved
+								botanist who signed it. The panel shows their name under{" "}
+								<Ui>Approved Botanist</Ui>.
+							</Tip>
+							<Outcome>
+								Once every bag on the case has a result, the case no longer
+								appears under <Ui>Imported: needs review</Ui>.
+							</Outcome>
 						</Section>
 
 						<hr />
