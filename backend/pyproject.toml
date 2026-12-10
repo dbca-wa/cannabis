@@ -9,7 +9,7 @@ package-mode = false
 [tool.poetry.dependencies]
 python = ">=3.15,<3.16"
 djangorestframework = "^3.16.0"
-django = ">=6.0,<7.0"
+django = ">=6.1.4,<7.0"
 sentry-sdk = { extras = ["django"], version = "^2.25.1" }
 django-environ = ">=0.13.0,<1.0.0"
 requests = "^2.32.3"
@@ -20,13 +20,13 @@ pyjwt = "^2.10.1"
 django-storages = { extras = ["azure"], version = "^1.14.6" }
 gunicorn = "^27.0.0"
 dj-database-url = "^3.0.0"
-black = "^26.3.1"
+black = "^26.12.0"
 djangorestframework-simplejwt = "^5.5.1"
 pillow = "^13.0.0"
 whitenoise = {extras = ["brotli"], version = "^6.11.0"}
 pytesseract = "^0.3.13"
-pdf2image = "^1.17.0"
-redis = ">=8.0.0,<9.0.0"
+pdf2image = "^1.17.1"
+redis = ">=8.2.0,<9.0.0"
 django-redis = ">=7.0.0,<8.0.0"
 
 
@@ -36,9 +36,9 @@ build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]
 dev = [
-    "hypothesis (>=6.152.2,<7.0.0)",
+    "hypothesis (>=6.170.36,<7.0.0)",
     "matplotlib (>=3.10.6,<4.0.0)",
-    "pandas (>=3.0.0,<4.0.0)",
+    "pandas (>=3.1.2,<4.0.0)",
     "pytest (>=9.0.0,<10.0.0)",
     "pytest-django (>=4.8.0,<5.0.0)",
     "pytest-xdist (>=3.5.0,<4.0.0)",
