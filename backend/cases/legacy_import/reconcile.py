@@ -284,8 +284,9 @@ class Reconciler:
                     self.expect(
                         "new_tag_in_narrative",
                         f"{ident}/{bag.seal_tag_numbers}",
-                        bag.new_seal_tag_numbers.upper() in cert["narrative"].upper(),
-                        f"new tag {bag.new_seal_tag_numbers} is not in the source result text",
+                        bag.new_seal_tag_numbers.upper()
+                        in (cert["narrative"] + " " + cert["section_c"]).upper(),
+                        f"new tag {bag.new_seal_tag_numbers} is not in the source result text or Section C",
                     )
 
     def _content_types(self, ident, cert, bags):
@@ -322,20 +323,63 @@ class Reconciler:
             "bags are unsure although the description names one type",
         )
 
+    # One result narrowing another for the same material ("unable to identify
+    # these seeds; they are not cannabis").
+    NARROWS = {"inconclusive": {"degraded", "not_cannabis"}}
+
+    def _allowed(self, classes):
+        allowed = set(classes)
+        for cls in classes:
+            allowed |= self.NARROWS.get(cls, set())
+        return allowed
+
     def _results(self, ident, cert, bags):
-        got = {b.assessment.determination for b in bags if hasattr(b, "assessment")}
+        by_bag = {
+            b.seal_tag_numbers: b.assessment.determination
+            for b in bags
+            if hasattr(b, "assessment")
+        }
+        got = set(by_bag.values())
         classes = set(cert["result_classes"])
-        if not classes:
+        notes = cert.get("section_c_results") or {
+            "by_tag": {},
+            "general": [],
+            "unplaced": [],
+        }
+        named = {tag: set(found) for tag, found in notes["by_tag"].items()}
+        general = set(notes["general"])
+
+        # Every bag Section C names carries what Section C says about it, or
+        # "mixed" when the source contradicts itself.
+        for tag, found in named.items():
+            if tag in by_bag:
+                self.expect(
+                    "section_c_named_result",
+                    f"{ident}/{tag}",
+                    by_bag[tag] in self._allowed(found) | {"mixed"},
+                    f"database {by_bag[tag]} but Section C says {sorted(found)}",
+                )
+
+        others = {t: d for t, d in by_bag.items() if t not in named}
+        stated = classes | general
+        if not stated and not named:
             ok = got == {"pending"}
-        elif len(classes) == 1:
+        elif not stated:
+            # Section C named some bags; the rest have no stated result.
+            ok = set(others.values()) <= {"pending"}
+        elif len(classes) == 1 and not general and not named:
             ok = got == classes
         else:
-            ok = got <= classes | {"mixed"} and (got == {"mixed"} or classes <= got)
+            ok = set(others.values()) <= self._allowed(stated) | {
+                "mixed",
+                "pending",
+            } and ("pending" not in others.values() or bool(notes["unplaced"]))
         self.expect(
             "results",
             ident,
             ok,
-            f"database {sorted(got)} source narrative says {sorted(classes)}",
+            lambda: f"database {sorted(got)} source narrative says {sorted(classes)}, "
+            f"Section C {sorted(general)} and per bag {notes['by_tag']}",
         )
 
     def _case_checks(self, expected):

@@ -130,15 +130,52 @@ def finish_records(records: List[Dict[str, Any]], rows: List[Dict[str, Any]]) ->
             )
         record["extras"].extend(unrepresented_text(record, row))
         record.update(build_bags(record))
+        quantity = str(row["Quantity of Bags"]).strip()
         if [bag["tag"] for bag in record["bags"]] == ["UNKNOWN"]:
             # No tag numbers were recorded, so one placeholder bag stands in for
             # the whole certificate; keep the source quantity so it is not lost.
             record["extras"].append(
                 {
                     "label": "Quantity of Bags (no tag numbers recorded)",
-                    "value": str(row["Quantity of Bags"]).strip(),
+                    "value": quantity,
                 }
             )
+        elif quantity and stated_quantity(quantity) != len(record["bags"]):
+            # The tag list and the stated count disagree in the source; keep the
+            # stated count beside the bags that were listed.
+            record["extras"].append(
+                {"label": "Quantity of Bags as recorded", "value": quantity}
+            )
+
+
+NUMBER_WORDS = {
+    word: value
+    for value, word in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve "
+        "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
+    )
+}
+NUMBER_WORDS.update(
+    {
+        "thirty": 30,
+        "forty": 40,
+        "fifty": 50,
+        "sixty": 60,
+        "seventy": 70,
+        "eighty": 80,
+        "ninety": 90,
+    }
+)
+
+
+def stated_quantity(text: str) -> Optional[int]:
+    """The number a Quantity of Bags cell states ("seven", "38", "thirty eight")."""
+    words = re.split(r"[\s-]+", text.strip().lower())
+    if len(words) == 1 and words[0].isdigit():
+        return int(words[0])
+    if words and all(word in NUMBER_WORDS for word in words):
+        return sum(NUMBER_WORDS[word] for word in words)
+    return None
 
 
 PLACEHOLDER_WORDS = {
