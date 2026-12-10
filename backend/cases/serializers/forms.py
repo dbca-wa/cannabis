@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from ..models import Priority3Form
+from ..models import LegacySourceRecord, Priority3Form
 from .bags import DrugBagSerializer
 from .certificates import CertificateSerializer
 
@@ -82,6 +82,7 @@ class Priority3FormSerializer(serializers.ModelSerializer):
     scanned_image_url = serializers.SerializerMethodField()
     bags = DrugBagSerializer(many=True, read_only=True)
     certificate = serializers.SerializerMethodField()
+    legacy_source = serializers.SerializerMethodField()
 
     class Meta:
         model = Priority3Form
@@ -101,7 +102,9 @@ class Priority3FormSerializer(serializers.ModelSerializer):
             "updated_at",
             "legacy_certificate_number",
             "legacy_certified_date",
+            "legacy_source",
         ]
+
         read_only_fields = [
             "id",
             "phase",
@@ -110,6 +113,43 @@ class Priority3FormSerializer(serializers.ModelSerializer):
             "updated_at",
             "legacy_certificate_number",
             "legacy_certified_date",
+        ]
+
+    # The old certificate's own text, in the order the Access form showed it,
+    # so a person can settle a bag's result from what was certified.
+    LEGACY_SOURCE_COLUMNS = (
+        "Certificate Number",
+        "Receipt Date",
+        "Certification Date",
+        "Approved Botanist",
+        "Police Reference Number",
+        "Police Officer",
+        "Defendant",
+        "Quantity of Bags",
+        "Tag Number",
+        "Description",
+        "Result",
+        "Other Matters",
+        "New Bag Numbers",
+        "Quantity Sub Sampled",
+        "Location",
+        "Comments",
+    )
+
+    def get_legacy_source(self, obj):
+        """The Access row behind an imported form, or None for app forms."""
+        if not obj.legacy_certificate_number:
+            return None
+        record = LegacySourceRecord.objects.filter(
+            certificate_number=obj.legacy_certificate_number
+        ).first()
+        if record is None:
+            return None
+        row = record.source_row or {}
+        return [
+            {"label": column, "value": str(row.get(column) or "").strip()}
+            for column in self.LEGACY_SOURCE_COLUMNS
+            if str(row.get(column) or "").strip()
         ]
 
     def get_scanned_image_url(self, obj):
