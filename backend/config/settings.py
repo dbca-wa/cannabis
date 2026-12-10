@@ -430,7 +430,10 @@ if SENTRY_URL:
         environment=ENVIRONMENT,
         dsn=SENTRY_URL,
         traces_sample_rate=1.0,
-        profiles_sample_rate=1.0,
+        # Profile while a traced request runs (sentry-sdk 3 replacement for
+        # profiles_sample_rate).
+        profile_session_sample_rate=1.0,
+        profile_lifecycle="trace",
     )
 
 
