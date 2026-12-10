@@ -40,6 +40,16 @@ import type { CaseTiny, CasePhase } from "@/shared/types/backend-api.types";
 // Columns shown only when the table has room. Created, Bags and Certificates
 // go first, then Defendants, then Officers. Reference, Received and State
 // always stay, so the case's state is never pushed out of view.
+/** The old system's certificate numbers on an imported case, in order. */
+const legacyCertificateNumbers = (caseObj: CaseTiny): string[] =>
+	[
+		...new Set(
+			(caseObj.forms ?? [])
+				.map((form) => form.legacy_certificate_number)
+				.filter((n): n is string => !!n)
+		),
+	].sort((a, b) => Number(a) - Number(b));
+
 const WIDE_ONLY = "hidden @4xl:table-cell";
 const LARGE_UP = "hidden @3xl:table-cell";
 const MEDIUM_UP = "hidden @2xl:table-cell";
@@ -542,11 +552,14 @@ export const CasesTable = observer(
 												</div>
 											</TableCell>
 
-											{/* Created Date */}
+											{/* Created Date — imported cases were created in the old
+											    system, so the import date would mislead */}
 											<TableCell
 												className={`text-[14px] text-muted-foreground ${WIDE_ONLY}`}
 											>
-												{formatDate(caseObj.created_at)}
+												{caseObj.is_legacy
+													? "Old system"
+													: formatDate(caseObj.created_at)}
 											</TableCell>
 
 											{/* Received Date */}
@@ -662,12 +675,31 @@ export const CasesTable = observer(
 												</TableCell>
 											)}
 
-											{/* Certificates */}
+											{/* Certificates — imported cases count the old system's
+											    certificates, shown in grey so they are not mistaken
+											    for certificates made here */}
 											{!isMobile && (
 												<TableCell className={`text-center ${WIDE_ONLY}`}>
-													<span className="inline-flex items-center justify-center w-8 h-6 text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 rounded-full tabular-nums">
-														{caseObj.certificates_count}
-													</span>
+													{(() => {
+														const legacyNumbers = caseObj.is_legacy
+															? legacyCertificateNumbers(caseObj)
+															: [];
+														if (legacyNumbers.length > 0)
+															return (
+																<span
+																	className="inline-flex items-center justify-center min-w-8 h-6 px-2 text-xs bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200 rounded-full tabular-nums"
+																	title={`Issued by the old system: ${legacyNumbers.join(", ")}`}
+																	aria-label={`${legacyNumbers.length} certificate(s) issued by the old system: ${legacyNumbers.join(", ")}`}
+																>
+																	{legacyNumbers.length}
+																</span>
+															);
+														return (
+															<span className="inline-flex items-center justify-center w-8 h-6 text-xs bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300 rounded-full tabular-nums">
+																{caseObj.certificates_count}
+															</span>
+														);
+													})()}
 												</TableCell>
 											)}
 

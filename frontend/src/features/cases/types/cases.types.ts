@@ -87,6 +87,9 @@ export interface Case {
 	bags_received: number;
 	total_plants: number;
 
+	// Imported from the old system (read-only)
+	is_legacy?: boolean;
+
 	// Audit fields
 	created_at: string;
 	updated_at: string;
@@ -115,6 +118,8 @@ export interface CaseTiny {
 	defendants_count: number;
 	defendant_names: string[];
 	cannabis_present: boolean;
+	// Imported from the old system, which issued its certificates
+	is_legacy?: boolean;
 	created_at: string;
 }
 

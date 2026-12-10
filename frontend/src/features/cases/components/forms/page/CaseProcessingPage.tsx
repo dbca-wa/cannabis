@@ -75,7 +75,10 @@ export const CaseProcessingPage = observer(
 		onDeleteForm,
 	}: CaseProcessingPageProps) => {
 		const store = useCaseProcessingPageStore();
-		const { isAdmin } = useAuth();
+		const { isAdmin, user } = useAuth();
+		// Imported cases hold the only copy of the old system's certificates, so
+		// only maintainers may delete them (the server enforces this too).
+		const canDeleteCase = !caseData?.is_legacy || !!user?.is_maintainer;
 
 		// Certificate readiness is owned by the certificate section, which tracks
 		// the per-form ready marks.
@@ -230,15 +233,17 @@ export const CaseProcessingPage = observer(
 					{/* Deleting is a rare, destructive action, so it sits apart from
 					    the primary workflow controls with muted styling and its own
 					    typed-confirmation step in the dialog it opens. */}
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={onDelete}
-						className="shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30 dark:hover:text-red-300"
-					>
-						<Trash2 className="mr-2 h-4 w-4" />
-						Delete case
-					</Button>
+					{canDeleteCase && (
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={onDelete}
+							className="shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/30 dark:hover:text-red-300"
+						>
+							<Trash2 className="mr-2 h-4 w-4" />
+							Delete case
+						</Button>
+					)}
 				</div>
 
 				{/* Stays reachable on a long page. */}
