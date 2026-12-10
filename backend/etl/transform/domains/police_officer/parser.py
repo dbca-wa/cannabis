@@ -1375,7 +1375,7 @@ class LaterFormatParser:
             r"On\s+Behalf\s+of\s+-?\s*"  # Separator (optional dash)
             r"(Sworn\s+Officer|Unsworn\s+Officer)\s+"  # Requesting rank
             r"(PD\d+|\d+)\s+"  # Requesting badge ID
-            r"([A-Z\s]+),\s*([A-Z][a-z]+)\s+"  # Requesting name (multi-word LASTNAME, Firstname)
+            r"([A-Z\s'-]+),\s*([A-Z][a-z]+)\s+"  # Requesting name (multi-word, hyphenated or apostrophe LASTNAME, Firstname)
             r"of\s+(.+)$",  # Organization (may have typos)
             re.IGNORECASE,
         )
