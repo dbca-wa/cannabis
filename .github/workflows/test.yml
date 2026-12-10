@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Check for changes
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -93,7 +93,7 @@ jobs:
             --reporter=verbose
 
       - name: Upload coverage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: frontend-coverage-${{ matrix.shard }}
@@ -183,14 +183,14 @@ jobs:
           echo "✅ Frontend coverage ${COVERAGE}% meets minimum threshold (0%)"
 
       - name: Upload combined coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage-report
           path: frontend/coverage/
           retention-days: 7
 
       - name: Upload coverage percentage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage-percentage
           path: frontend/coverage-percentage.txt
@@ -232,7 +232,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.15"
 
@@ -317,7 +317,7 @@ jobs:
           key: test-durations-v2-${{ github.sha }}-${{ matrix.shard }}
 
       - name: Upload coverage data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-coverage-${{ matrix.shard }}
@@ -338,7 +338,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.15"
 
@@ -371,14 +371,14 @@ jobs:
           poetry run coverage report --fail-under=0
 
       - name: Upload combined coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage-report
           path: backend/htmlcov/
           retention-days: 7
 
       - name: Upload coverage percentage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage-percentage
           path: backend/coverage-percentage.txt
