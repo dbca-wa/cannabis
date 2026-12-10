@@ -95,6 +95,8 @@ interface BagCardProps {
 	isUnsaved?: boolean;
 	/** True while a save is in flight — disables Confirm to prevent double-submit. */
 	isSaving?: boolean;
+	/** The bag is on a form imported from the old system. */
+	isLegacy?: boolean;
 }
 
 export const BagCard = ({
@@ -106,7 +108,14 @@ export const BagCard = ({
 	onConfirmUnsaved,
 	isUnsaved = false,
 	isSaving = false,
+	isLegacy = false,
 }: BagCardProps) => {
+	const hasResult =
+		!!bag.assessment?.determination &&
+		bag.assessment.determination !== "pending";
+	// The old system's certificate stated no result for this bag; that is a fact
+	// about the record, not work left to do.
+	const noLegacyResult = isLegacy && !hasResult;
 	// Unsaved bags always start open; server-persisted start closed
 	const [isEditing, setIsEditing] = useState(isUnsaved);
 	const [originalTag, setOriginalTag] = useState(bag.seal_tag_numbers);
@@ -264,12 +273,14 @@ export const BagCard = ({
 								</Badge>
 								<Badge
 									variant="outline"
-									className={`text-xs ${bag.assessment?.determination && bag.assessment.determination !== "pending" ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800" : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"}`}
+									className={`text-xs ${hasResult ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800" : noLegacyResult ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700" : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"}`}
 								>
-									{bag.assessment?.determination_display ||
-										getDeterminationLabel(
-											bag.assessment?.determination ?? "pending"
-										)}
+									{noLegacyResult
+										? "No result recorded in the old system"
+										: bag.assessment?.determination_display ||
+											getDeterminationLabel(
+												bag.assessment?.determination ?? "pending"
+											)}
 								</Badge>
 								{bag.contains_female_plants && (
 									<Badge

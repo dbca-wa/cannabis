@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Exists, OuterRef, Prefetch
 from django.urls import reverse
 from django.utils.html import format_html
@@ -19,6 +20,7 @@ from .models import (
     Priority3Form,
     SectionCTemplate,
 )
+from .permissions import can_delete_legacy_case
 
 PHASE_COLORS = {
     "assessment": "#17a2b8",
@@ -257,6 +259,27 @@ class CaseAdmin(PracticeAwareAdminMixin, admin.ModelAdmin):
                 _cannabis_present=Exists(cannabis_bags),
             )
         )
+
+    def has_delete_permission(self, request, obj=None):
+        # Imported cases hold the old system's certificates: maintainers only.
+        if (
+            obj is not None
+            and obj.is_legacy
+            and not can_delete_legacy_case(request.user)
+        ):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        # The bulk "delete selected" action checks permission without an object.
+        if (
+            not can_delete_legacy_case(request.user)
+            and queryset.filter(is_legacy=True).exists()
+        ):
+            raise PermissionDenied(
+                "Cases imported from the old system can only be deleted by a maintainer."
+            )
+        super().delete_queryset(request, queryset)
 
 
 @admin.register(Priority3Form)

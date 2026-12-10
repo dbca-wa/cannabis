@@ -489,12 +489,22 @@ describe("legacy forms", () => {
 		expect(describeSectionState("certificates", flags)).toBeNull();
 	});
 
-	it("still reports a legacy bag with no result as unassessed", () => {
+	it("treats a legacy bag with no recorded result as assessed", () => {
 		const flags = deriveCaseSectionFlags(completeCaseData(), [
 			legacyForm(1, "pending"),
 		]);
-		expect(flags.assessment).toBe(false);
+		expect(flags.assessment).toBe(true);
 		expect(flags.certificates).toBe(true);
+		expect(deriveCaseSectionStates(flags).assessment).toBe("complete");
+		expect(describeSectionState("assessment", flags)).toBeNull();
+	});
+
+	it("still needs results for an app form added to a legacy case", () => {
+		const flags = deriveCaseSectionFlags(completeCaseData(), [
+			legacyForm(1, "pending"),
+			form(2, [{ determination: "pending" }]),
+		]);
+		expect(flags.assessment).toBe(false);
 	});
 
 	it("still needs a certificate for an app form added to a legacy case", () => {

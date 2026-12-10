@@ -111,6 +111,7 @@ class CaseListSerializer(serializers.ModelSerializer):
             "defendants_count",
             "defendant_names",
             "cannabis_present",
+            "is_legacy",
             "created_at",
         ]
 
@@ -253,12 +254,15 @@ class CaseSerializer(serializers.ModelSerializer):
             "cannabis_present",
             "bags_received",
             "total_plants",
+            # Imported from the old system
+            "is_legacy",
             # Audit fields
             "created_at",
             "updated_at",
         ]
         read_only_fields = [
             "id",
+            "is_legacy",
             "created_at",
             "updated_at",
         ]

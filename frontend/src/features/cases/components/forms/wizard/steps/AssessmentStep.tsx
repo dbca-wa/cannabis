@@ -155,6 +155,9 @@ export const AssessmentStep = observer(function AssessmentStep({
 	const queryClient = useQueryClient();
 
 	const formId = caseData?.formId as number;
+	// Forms imported from the old system: a bag with no result there shows that
+	// plainly rather than as an outstanding determination.
+	const isLegacy = !!caseData?.legacy_certificate_number;
 
 	const { updateDrugBag, deleteDrugBag } = useDrugBags(caseId || null);
 
@@ -499,6 +502,7 @@ export const AssessmentStep = observer(function AssessmentStep({
 										onCreateAssessment={handleCreateAssessment}
 										onUpdateAssessment={handleUpdateAssessment}
 										onDeleteBag={handleDeleteBag}
+										isLegacy={isLegacy}
 									/>
 								))}
 							</div>

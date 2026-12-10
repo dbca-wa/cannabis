@@ -313,8 +313,9 @@ class CaseDetailView(RetrieveUpdateDestroyAPIView):
     def perform_destroy(self, instance):
         # Deleting a case cascades to its forms, bags, assessments and
         # certificates. Refuse when any of those certificates is in a batch.
-        from ..permissions import ensure_case_deletable
+        from ..permissions import ensure_case_deletable, ensure_legacy_case_deletable
 
+        ensure_legacy_case_deletable(instance, self.request.user)
         ensure_case_deletable(instance)
 
         # Logged after the delete, so a failed delete is never recorded as done.
