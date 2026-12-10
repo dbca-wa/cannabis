@@ -30,6 +30,8 @@ import { useDefendantById } from "@/features/defendants/hooks/useDefendants";
 const PHASE_OPTIONS = [
 	{ value: "all", label: "All States" },
 	...PHASE_STEPS.map((step) => ({ value: step.key, label: step.label })),
+	// Imported cases whose bag results a person still has to set.
+	{ value: "needs_review", label: "Imported: needs review" },
 ];
 
 export const CasesFilters = observer(() => {

@@ -18,7 +18,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from etl.verify import source
 
@@ -100,6 +100,18 @@ def expected_tags(cell: str) -> List[str]:
     tags: List[str] = []
     if not TAG.search(cell):
         return list(dict.fromkeys(re.findall(r"\b\d{5,}\b", cell)))
+    # A comma-separated item that is only digits, as long as the digits of a
+    # prefixed tag in the same cell, is that series with its prefix left off.
+    lengths = {len(d): p for p, d in re.findall(r"\b([A-Z]+)(\d{4,5})\b", cell)}
+    items = [item.strip() for item in re.split(r",|&|\band\b", cell)]
+    cell = ", ".join(
+        (
+            lengths[len(item)] + item
+            if re.fullmatch(r"\d{4,5}", item) and len(item) in lengths
+            else item
+        )
+        for item in items
+    )
     for prefix, digits, tail in TAG.findall(cell):
         tags.append(prefix + digits)
         current = digits
@@ -114,6 +126,51 @@ def expected_tags(cell: str) -> List[str]:
                 tags.append(prefix + end)
             current = end
     return list(dict.fromkeys(tags))
+
+
+UNITS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+TEENS = [
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+TENS = [
+    "",
+    "",
+    "twenty",
+    "thirty",
+    "forty",
+    "fifty",
+    "sixty",
+    "seventy",
+    "eighty",
+    "ninety",
+]
+
+
+def count_in_words(text: str) -> Optional[int]:
+    """A Quantity of Bags cell as a number, written in digits or words up to 99."""
+    text = text.strip().lower()
+    if text.isdigit():
+        return int(text)
+    spelled = {}
+    for n in range(1, 100):
+        if n < 10:
+            words = UNITS[n]
+        elif n < 20:
+            words = TEENS[n - 10]
+        else:
+            words = (TENS[n // 10] + " " + UNITS[n % 10]).strip()
+        spelled[words] = n
+        spelled[words.replace(" ", "-")] = n
+    return spelled.get(re.sub(r"\s+", " ", text))
 
 
 def content_types(description: str) -> List[str]:
@@ -153,7 +210,7 @@ def result_classes(narrative: str) -> Set[str]:
             classes.add("not_cannabis")
         elif re.search(
             r"unable|inable|unabe|could not|cannot|insufficient|not able|"
-            r"too [a-z ]{3,20} to (be )?identif",
+            r"too [a-z ]{3,20} to (be )?identif|not suitable for identification",
             low,
         ):
             classes.add(
@@ -167,7 +224,134 @@ def result_classes(narrative: str) -> Set[str]:
             classes.add("not_cannabis")
         elif "cannabis" in low:
             classes.add("cannabis_sativa")
+        # One sentence can state two results: "I identified the seeds as
+        # Cannabis sativa, and the plant material as Papaver somniferum".
+        if re.search(r"\bidentified\b[^.]*\bas cannabis", low):
+            classes.add("cannabis_sativa")
     return classes
+
+
+def _note_class(sentence: str) -> Optional[str]:
+    """The result a Section C sentence states, read independently of the transform."""
+    low = sentence.lower()
+    if re.match(r"\s*(sub-?samples?|security movement envelope)", low):
+        return None
+    if re.search(r",\s*\d+\s+not\b|\b\d+ of which\b|\bsome of\b|same as", low):
+        return None
+    negative = re.search(
+        r"not (been )?identified as cannabis|\bnot (be )?cannabis|\bno cannabis|"
+        r"not of any known prohibited|did not contain cannabis",
+        low,
+    )
+    other = re.search(
+        r"papaver|poppy|catha|khat|psilocybe|malvaceae|acacia|rose seeds", low
+    )
+    positive = re.search(
+        r"(identified as|of|contained|is|are|was|were) (\w+ ){0,4}cannabis|cannabis (sativa|seeds?|plants?|seedlings?)",
+        low,
+    )
+    doubt = re.search(
+        r"(unable|inable|cannot|can ?not|can'?t|\bcant\b|could not|not able|insufficient|not sufficient|uncertain|not identifiable|beyond recognition|too (degraded|decomposed|far decomposed))",
+        low,
+    )
+    if positive and other and not negative:
+        return None
+    if other and doubt and not negative:
+        return None
+    if negative or (other and not positive):
+        if re.search(
+            r"(probably|possibly) not|uncertain|insufficient|not sufficient", low
+        ):
+            return "inconclusive"
+        return "not_cannabis"
+    if positive and re.search(
+        r"(possibly|probably|may be|might be)[^.]*cannabis|requires? testing|chem centre",
+        low,
+    ):
+        return "inconclusive"
+    if doubt:
+        if not re.search(
+            r"identif|idenity|idenfity|confirm|recogni|uncertain|sufficient|degraded|decomposed",
+            low,
+        ):
+            return None
+        decayed = re.search(
+            r"decompos|deteriorat|decay|degrad|rotten|rotting|mould|putri|liquif|disinte",
+            low,
+        )
+        return "degraded" if decayed else "inconclusive"
+    if positive and re.search(
+        r"identif|confirm|\bare\b|\bis\b|contained|of cannabis", low
+    ):
+        return "cannabis_sativa"
+    return None
+
+
+def resealed_as(narrative: str, tags: List[str]) -> Dict[str, str]:
+    """New bag tag to original bag, when the narrative reseals one bag per bag.
+
+    Tags in the narrative that are not original bags and not in a subsample
+    sentence are the new bags, listed in the order of the original ones.
+    """
+    protected = re.sub(r"\bnos?\.", "no", narrative, flags=re.IGNORECASE)
+    new: List[str] = []
+    for sentence in re.split(r"(?<=[.;])\s*(?=[A-Z])", protected):
+        if "subsample" in sentence.lower():
+            continue
+        for prefix, digits, _ in TAG.findall(sentence.upper()):
+            tag = prefix + digits
+            if tag not in tags and tag not in new:
+                new.append(tag)
+    return dict(zip(new, tags)) if len(new) == len(tags) else {}
+
+
+def section_c_results(
+    section_c: str, tags: List[str], narrative: str = ""
+) -> Dict[str, Any]:
+    """Results Section C states: per listed bag, for the certificate, and unplaced."""
+    by_digits: Dict[str, List[str]] = {}
+    for tag in tags:
+        by_digits.setdefault(re.sub(r"\D", "", tag).lstrip("0"), []).append(tag)
+    for new_tag, original in resealed_as(narrative, tags).items():
+        same = by_digits.setdefault(re.sub(r"\D", "", new_tag).lstrip("0"), [])
+        if original not in same:
+            same.append(original)
+
+    def listed(text: str) -> Tuple[List[str], bool]:
+        mentioned = [p + d for p, d, _ in TAG.findall(text.upper())]
+        mentioned += re.findall(r"\bbag(?: number| no\.?)?\s+(\d{5,})\b", text, re.I)
+        hits = []
+        for m in mentioned:
+            match = by_digits.get(re.sub(r"\D", "", m).lstrip("0"), [])
+            if len(match) == 1 and match[0] not in hits:
+                hits.append(match[0])
+        return hits, bool(mentioned)
+
+    by_tag: Dict[str, Set[str]] = {}
+    general: Set[str] = set()
+    unplaced: Set[str] = set()
+    for line in section_c.splitlines():
+        line_bags, line_names = listed(line)
+        protected = re.sub(r"\bnos?\.", "no", line, flags=re.IGNORECASE)
+        for sentence in re.split(r"(?<=[.;])\s*(?=[A-Z])", protected):
+            cls = _note_class(sentence)
+            if cls is None:
+                continue
+            bags, names = listed(sentence)
+            if not names:
+                bags, names = line_bags, line_names
+            if bags:
+                for tag in bags:
+                    by_tag.setdefault(tag, set()).add(cls)
+            elif names:
+                unplaced.add(cls)  # names a tag the oracle cannot place
+            else:
+                general.add(cls)
+    return {
+        "by_tag": {t: sorted(c) for t, c in by_tag.items()},
+        "general": sorted(general),
+        "unplaced": sorted(unplaced),
+    }
 
 
 def name_tokens(text: str) -> List[str]:
@@ -237,15 +421,28 @@ def build(
             # Certificate 1922 has its tags typed into the Description column.
             tag_cell, description = description, ""
         tags = expected_tags(tag_cell)
+        # Bags the certificate examined but did not list in Tag Number.
+        for text, pattern in (
+            (
+                clean_text(row["Other Matters"]),
+                r"received \w+ (?:other|additional|further) [^.]*",
+            ),
+            (description, r"and one bag (?:number|no\.?) [A-Za-z]{1,3}\d+"),
+        ):
+            for found in re.findall(pattern, text, re.IGNORECASE):
+                for tag in expected_tags(found):
+                    if tag not in tags:
+                        tags.append(tag)
         extras = {
             label: squash(clean_text(row[label]))
             for label in ("Location", "Quantity Sub Sampled", "New Bag Numbers")
             if squash(clean_text(row[label]))
         }
+        quantity = squash(clean_text(row["Quantity of Bags"]))
         if not tags:
-            extras["Quantity of Bags (no tag numbers recorded)"] = squash(
-                clean_text(row["Quantity of Bags"])
-            )
+            extras["Quantity of Bags (no tag numbers recorded)"] = quantity
+        elif quantity and count_in_words(quantity) != len(tags):
+            extras["Quantity of Bags as recorded"] = quantity
         officer_cell = squash(clean_text(row["Police Officer"]))
         officer_expected = bool(
             re.search(
@@ -304,6 +501,9 @@ def build(
                 "narrative_types": content_types(narrative),
                 "description": description,
                 "result_classes": sorted(result_classes(narrative)),
+                "section_c_results": section_c_results(
+                    clean_text(row["Other Matters"]), tags or ["UNKNOWN"], narrative
+                ),
                 "narrative": narrative,
                 "section_c": squash(section_c_raw),
                 "envelope": envelope if len(envelope) <= 20 else "",

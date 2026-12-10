@@ -112,7 +112,10 @@ Legacy import section on the Settings page.
 2. **Dry run**: transforms and loads inside a transaction that is rolled back,
    and reports the counts.
 3. **Import**: loads for real, then runs the checks. Expected for the final copy:
-   2,925 cases, 4,224 forms, 12,191 bags and 0 unexplained differences.
+   2,925 cases, 4,226 forms, 12,196 bags and 0 unexplained differences.
+   Results come from the Result column and from Section C (Other Matters),
+   where botanists often recorded a bag's result; see
+   `etl/transform/section_c.py`.
 4. **Check imported data** reruns the checks at any time.
 5. **Undo import** removes everything the import created, except records an app
    case still uses. App cases are never touched.

@@ -141,6 +141,8 @@ export interface Priority3Form {
 	completed_at: string | null;
 	/** Last time the form itself changed (SME, Section C notes, etc.) */
 	updated_at: string;
+	/** The old certificate's record from the Access database (imported forms) */
+	legacy_source?: { label: string; value: string }[] | null;
 	/** Certificate number from the old system; blank on forms made in the app */
 	legacy_certificate_number?: string;
 	/** Date the old system certified the form (YYYY-MM-DD), or null */

@@ -4,7 +4,7 @@ Domain Logic for Tag Numbers - Corrected Version with Complete PS# References
 """
 
 import re
-from typing import Any, List
+from typing import Any, Dict, List
 
 
 def process_value(input_value: Any, row_id: int, transformation_logger) -> List[str]:
@@ -84,11 +84,39 @@ def clean_tag_string(text: str) -> str:
     return text
 
 
+LIST_SEPARATOR = r"(?:,\s*|\s+and\s+|\s*&\s*)"
+
+
+def restore_dropped_prefixes(text: str) -> str:
+    """Give a bare number in a list of prefixed tags the prefix it lost.
+
+    "T31944, 31945, T31947" was typed with the prefix missing from the middle
+    tag; it is T31945. Only a list item with as many digits as a prefixed tag
+    in the same cell is changed, in place, so the source order is kept.
+    """
+    prefix_by_length: Dict[int, str] = {}
+    for prefix, digits in re.findall(r"\b([A-Za-z]+)(\d{4,5})\b", text):
+        prefix_by_length.setdefault(len(digits), prefix.upper())
+    if not prefix_by_length:
+        return text
+
+    def add_prefix(match: "re.Match[str]") -> str:
+        number = match.group(2)
+        prefix = prefix_by_length.get(len(number))
+        return f"{match.group(1)}{prefix}{number}" if prefix else match.group(0)
+
+    return re.sub(
+        rf"((?:^|{LIST_SEPARATOR}))(\d{{4,5}})(?=$|{LIST_SEPARATOR}|\s*,?\s*$)",
+        add_prefix,
+        text,
+    )
+
+
 def extract_all_tag_formats(text: str) -> List[str]:
     """Extract all possible tag formats from text"""
 
     tags = []
-    working_text = text
+    working_text = restore_dropped_prefixes(text)
 
     # Format 1: Complete PS# references like "731804 PS# 3744275/004"
     # Process FIRST to avoid conflicts with number extraction

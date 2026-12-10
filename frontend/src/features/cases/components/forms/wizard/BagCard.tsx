@@ -113,9 +113,11 @@ export const BagCard = ({
 	const hasResult =
 		!!bag.assessment?.determination &&
 		bag.assessment.determination !== "pending";
-	// The old system's certificate stated no result for this bag; that is a fact
-	// about the record, not work left to do.
-	const noLegacyResult = isLegacy && !hasResult;
+	// An imported bag whose old certificate gave no result, or did not say which
+	// of its results applies to this bag, waits for a person to set it.
+	const needsReview =
+		isLegacy && (!hasResult || bag.assessment?.determination === "mixed");
+
 	// Unsaved bags always start open; server-persisted start closed
 	const [isEditing, setIsEditing] = useState(isUnsaved);
 	const [originalTag, setOriginalTag] = useState(bag.seal_tag_numbers);
@@ -273,10 +275,10 @@ export const BagCard = ({
 								</Badge>
 								<Badge
 									variant="outline"
-									className={`text-xs ${hasResult ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800" : noLegacyResult ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700" : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"}`}
+									className={`text-xs ${needsReview ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800" : hasResult ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800" : "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"}`}
 								>
-									{noLegacyResult
-										? "No result recorded in the old system"
+									{needsReview
+										? "Needs review: set the result from the old certificate"
 										: bag.assessment?.determination_display ||
 											getDeterminationLabel(
 												bag.assessment?.determination ?? "pending"

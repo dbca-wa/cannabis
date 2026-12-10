@@ -25,12 +25,25 @@ def _jsonable(value):
     return value
 
 
+# access-parser reads past the end of a few memo values into an earlier, longer
+# value of the same field, which it joins on with a UTF-16 byte-order mark.
+# Access itself (and mdbtools) show only what precedes it.
+MEMO_RESIDUE = "\u00ff\u00fe"
+
+
+def _value(value):
+    value = _jsonable(value)
+    if isinstance(value, str) and MEMO_RESIDUE in value:
+        return value.split(MEMO_RESIDUE, 1)[0]
+    return value
+
+
 def export(mdb_path: str, out_path: str) -> int:
     table = AccessParser(mdb_path).parse_table("Cannabis")
     columns = list(table.keys())
     count = len(table[columns[0]])
     rows = [
-        {column: _jsonable(table[column][index]) for column in columns}
+        {column: _value(table[column][index]) for column in columns}
         for index in range(count)
     ]
     with open(out_path, "w", encoding="utf-8") as handle:
