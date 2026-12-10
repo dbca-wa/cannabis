@@ -238,3 +238,67 @@ class TestOfficerRepairs:
         }
         raw = "Unsworn Officer PD85862 ELFORD, Saffron On behalf of - Sworn Officer PD48908 BELBY, Bexric"
         assert repair_officers(parsed, raw) == parsed
+
+
+class _Logger:
+    def log_transformation_issue(self, **kwargs):
+        pass
+
+
+class TestTooDegradedToIdentify:
+    def test_named_bag_too_degraded_is_not_given_the_other_result(self):
+        narrative = (
+            "I identified the items in drug movement bag T10001 as Cannabis sativa. "
+            "The plants were sealed in a new drug movement bag, tag number T20001. "
+            "The items in drug movement bag T10002 were too degraded to identify. "
+            "These bags were handed over to Unsworn Officer ELFORD who was present "
+            "during the examination"
+        )
+        results, basis, _ = determine_bags(narrative, ["T10001", "T10002"])
+        assert results == {"T10001": "cannabis_sativa", "T10002": "degraded"}
+        assert basis == "named_bags"
+
+    def test_too_deteriorated_alone_is_degraded_not_pending(self):
+        narrative = (
+            "I determined that the items were too deteriorated to identify. The "
+            "plants were sealed in a new drug movement bag, tag number T20002."
+        )
+        results, _, _ = determine_bags(narrative, ["T10003"])
+        assert results == {"T10003": "degraded"}
+
+
+class TestVocabularyAndOfficerFormats:
+    def test_combined_descriptions_resolve_to_known_types(self):
+        from etl.transform.domains.description.logic import process_value
+
+        cases = {
+            "quantity of plant and quantity of seed": ["plant", "seed"],
+            "quantity of plant and a quantity of seed": ["plant", "seed"],
+            "quantity of seed and a quantity of plant material": [
+                "plant_material",
+                "seed",
+            ],
+            "quantity of plant, plant material, and seed": [
+                "plant",
+                "seed",
+                "plant_material",
+            ],
+        }
+        for text, expected in cases.items():
+            assert process_value(text, 1, _Logger()) == expected
+
+    def test_hyphenated_and_apostrophe_requesting_surnames_parse(self):
+        import json
+
+        from etl.transform.domains.police_officer.logic import process_value
+
+        for surname in ("HALWICK-FENTON", "D'ARMBY"):
+            raw = (
+                "Unsworn Officer PD12345, ELFORD, Saffron On Behalf of - "
+                f"Sworn Officer PD67890 {surname}, Bexric of Mandurah District Office"
+            )
+            out = process_value(raw, 1, _Logger())
+            data = json.loads(out) if isinstance(out, str) else out
+            assert data["submitting_officer"]["name"]
+            assert data["requesting_officer"]["badge_id"] == "PD67890"
+            assert data["organisation"]

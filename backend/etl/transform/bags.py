@@ -34,7 +34,8 @@ NEGATIVE_CANNABIS = re.compile(
     r"not a species of (?:the genus )?cannabis"
 )
 UNABLE = re.compile(
-    r"\b(?:unable|inable|unabe)\b|not able|could not|cannot|insufficient"
+    r"\b(?:unable|inable|unabe)\b|not able|could not|cannot|insufficient|"
+    r"\btoo (?:\w+ )?\w+ to (?:be )?identif"
 )
 DETERIORATED = re.compile(r"decompos|deteriorat|decay|degrad|rotten|mould|mold")
 NOT_CANNABIS_SPECIES = re.compile(

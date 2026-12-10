@@ -152,7 +152,9 @@ def result_classes(narrative: str) -> Set[str]:
         if re.search(r"not (be )?cannabis|found not to be|did not contain", low):
             classes.add("not_cannabis")
         elif re.search(
-            r"unable|inable|unabe|could not|cannot|insufficient|not able", low
+            r"unable|inable|unabe|could not|cannot|insufficient|not able|"
+            r"too [a-z ]{3,20} to (be )?identif",
+            low,
         ):
             classes.add(
                 "degraded"

@@ -1,7 +1,8 @@
 # Legacy certificate import
 
 Imports the historical certificates from the old Access database
-(`Cannabis2000.mdb`, table `Cannabis`, 3,727 rows) as legacy cases.
+(`Cannabis2000.mdb`, table `Cannabis`, 3,984 rows in the final copy) as legacy
+cases.
 
 - One case per police reference number, one Priority 3 form per old
   certificate (split into forms of at most five bags), one bag per tag with its
@@ -110,8 +111,8 @@ Legacy import section on the Settings page.
    never in file storage, and never served back.
 2. **Dry run**: transforms and loads inside a transaction that is rolled back,
    and reports the counts.
-3. **Import**: loads for real, then runs the checks. Expected: 2,803 cases,
-   3,967 forms, 11,295 bags and 0 unexplained differences.
+3. **Import**: loads for real, then runs the checks. Expected for the final copy:
+   2,925 cases, 4,224 forms, 12,191 bags and 0 unexplained differences.
 4. **Check imported data** reruns the checks at any time.
 5. **Undo import** removes everything the import created, except records an app
    case still uses. App cases are never touched.

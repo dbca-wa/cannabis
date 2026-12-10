@@ -52,6 +52,7 @@
         {
             "canonical": ["seed"],
             "variants": [
+                "agricultural items, specimen jar containing seeds",
                 "quantity of seed",
                 "qantity of seed",
                 "quantity of seeds",
@@ -157,6 +158,8 @@
         {
             "canonical": ["plant", "seed"],
             "variants": [
+                "quantity of plant and quantity of seed",
+                "quantity of plant and a quantity of seed",
                 "quantity of plant and seed",
                 "quantity of seed and plant",
                 "quantity of seed and plants",
@@ -211,6 +214,7 @@
         {
             "canonical": ["plant_material", "seed"],
             "variants": [
+                "quantity of seed and a quantity of plant material",
                 "quantity of plant material and seed",
                 "quantity of seed and plant material",
                 "quantity of seeds and plant materials",
@@ -259,6 +263,7 @@
         {
             "canonical": ["plant", "seed", "plant_material"],
             "variants": [
+                "quantity of plant, plant material, and seed",
                 "quantity of seeds, plant material and plants",
                 "quantity of seed, plants and plant material",
                 "quantity of seed, plant material, plants",
