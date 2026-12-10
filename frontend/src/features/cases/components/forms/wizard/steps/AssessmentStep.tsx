@@ -18,6 +18,7 @@ import { useDrugBagWranglerStore } from "@/app/providers/store.provider";
 import type { BagValidationError } from "@/app/stores/derived/drug-bag-wrangler.store";
 import { SectionCard } from "../SectionCard";
 import { BagCard } from "../BagCard";
+import { LegacySourcePanel, type LegacySourceField } from "./LegacySourcePanel";
 import { BulkAddBagsModal } from "../BulkAddBagsModal";
 import { useDrugBags } from "../../../../hooks/useDrugBags";
 import { TemplatePicker } from "../../../templates/TemplatePicker";
@@ -158,6 +159,7 @@ export const AssessmentStep = observer(function AssessmentStep({
 	// Forms imported from the old system: a bag with no result there shows that
 	// plainly rather than as an outstanding determination.
 	const isLegacy = !!caseData?.legacy_certificate_number;
+	const legacySource = (caseData?.legacy_source ?? []) as LegacySourceField[];
 
 	const { updateDrugBag, deleteDrugBag } = useDrugBags(caseId || null);
 
@@ -489,6 +491,19 @@ export const AssessmentStep = observer(function AssessmentStep({
 								This form can hold at most {MAX_BAGS} bags. Add a new Priority 3
 								Form to add more.
 							</p>
+						)}
+
+						{/* Imported forms: the old certificate's own record, to check or
+						    set each bag's result against */}
+						{isLegacy && (
+							<LegacySourcePanel
+								fields={legacySource}
+								needsReview={serverBags.some((bag) =>
+									["mixed", "pending"].includes(
+										bag.assessment?.determination ?? "pending"
+									)
+								)}
+							/>
 						)}
 
 						{/* Saved bags — flat list */}
