@@ -426,15 +426,28 @@ SIMPLE_JWT = {
 # region Logs and Tracking =======================================================================
 SENTRY_URL = env("SENTRY_URL", default="")
 if SENTRY_URL:
-    sentry_sdk.init(
-        environment=ENVIRONMENT,
-        dsn=SENTRY_URL,
-        traces_sample_rate=1.0,
-        # Profile while a traced request runs (sentry-sdk 3 replacement for
-        # profiles_sample_rate).
-        profile_session_sample_rate=1.0,
-        profile_lifecycle="trace",
-    )
+    # Monitoring must never stop the app starting: a malformed DSN or an
+    # option the installed sentry-sdk no longer accepts is reported and the
+    # app runs without Sentry.
+    try:
+        sentry_sdk.init(
+            environment=ENVIRONMENT,
+            dsn=SENTRY_URL,
+            traces_sample_rate=1.0,
+            # Profile while a traced request runs (sentry-sdk 3 replacement for
+            # profiles_sample_rate).
+            profile_session_sample_rate=1.0,
+            profile_lifecycle="trace",
+        )
+    except Exception as error:  # noqa: BLE001
+        import warnings
+
+        warnings.warn(
+            f"Sentry could not be started ({type(error).__name__}: {error}); "
+            "continuing without error monitoring.",
+            RuntimeWarning,
+            stacklevel=1,
+        )
 
 
 class ColoredFormatter(logging.Formatter):
