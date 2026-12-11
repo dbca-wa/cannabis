@@ -15,6 +15,8 @@ from typing import Any, Dict, Tuple
 BEHALF = re.compile(r"\s+on\s+be[a-z]*\s+of\s*[-:.]*\s*", re.IGNORECASE)
 BADGE = re.compile(r"(?:\bPD\s*)?0*(\d{4,6})\b", re.IGNORECASE)
 STATION_TAIL = re.compile(r"\s+of\s+.*$", re.IGNORECASE)
+# Badges typed with a stray letter in the "PD" prefix ("PF7302", "PDF8760").
+MISTYPED_BADGE = re.compile(r"^P[A-Z]{1,2}(\d{4,6})$")
 
 # Words that describe the officer's role or rank and are never part of a name.
 ROLE_WORDS = {"officer", "officer-", "sworn", "unsworn", "conveying", "-"}
@@ -59,7 +61,27 @@ def _repair_one(officer: Dict[str, str], raw_part: str) -> Dict[str, str]:
         name_words = name_words[1:]
 
     badge = officer.get("badge_id") or (_badge_in(raw_part) if name_words else "")
-    return {"name": " ".join(name_words), "rank": rank, "badge_id": badge}
+    badge = MISTYPED_BADGE.sub(r"PD\1", badge)
+    name = " ".join(_name_case(word) for word in name_words)
+    return {"name": name, "rank": rank, "badge_id": badge}
+
+
+def _name_case(word: str) -> str:
+    """A name word in title case when the source typed it in capitals.
+
+    Mixed-case words are left as written. Initials ("G.N.") stay in capitals.
+    """
+    if re.fullmatch(r"(?:[A-Za-z]\.)+", word):
+        return word.upper()
+    if not word.isupper():
+        return word
+    cased = "-".join(
+        "'".join(part.capitalize() for part in piece.split("'"))
+        for piece in word.split("-")
+    )
+    if re.match(r"Mc[a-z]", cased):
+        cased = "Mc" + cased[2:].capitalize()
+    return cased
 
 
 def repair_officers(parsed: Any, raw_cell: str) -> Dict[str, Any]:

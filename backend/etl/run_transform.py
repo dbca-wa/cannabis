@@ -28,6 +28,7 @@ sys.path.insert(0, str(ETL_ROOT.parent))
 from etl.transform import private_rules  # noqa: E402
 from etl.transform.bags import build_bags, expand_tags  # noqa: E402
 from etl.transform.dates import resolve_dates  # noqa: E402
+from etl.transform.defendants import repair_defendants  # noqa: E402
 from etl.transform.officers import has_officer, repair_officers  # noqa: E402
 from etl.transform.runner import (  # noqa: E402
     TransformationLogger,
@@ -128,6 +129,9 @@ def finish_records(records: List[Dict[str, Any]], rows: List[Dict[str, Any]]) ->
                     "value": raw_officer,
                 }
             )
+        record["defendants"] = repair_defendants(
+            record.get("defendants"), str(row.get("Defendant", ""))
+        )
         record["extras"].extend(unrepresented_text(record, row))
         record.update(build_bags(record))
         quantity = str(row["Quantity of Bags"]).strip()

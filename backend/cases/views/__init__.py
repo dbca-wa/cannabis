@@ -44,6 +44,7 @@ from .forms import (  # noqa: F401
     FormDetailView,
     FormScannedImageUploadView,
 )
+from .legacy_source import CaseLegacySourceView  # noqa: F401
 from .ocr import OcrUploadView, ServiceUnavailable  # noqa: F401
 from .practice import (  # noqa: F401
     PracticeCaseResetView,

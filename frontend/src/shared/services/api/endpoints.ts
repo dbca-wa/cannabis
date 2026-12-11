@@ -80,6 +80,7 @@ export const ENDPOINTS = {
 		DELETE: (id: string | number) => `/cases/${id}`,
 		WORKFLOW: (id: string | number) => `/cases/${id}/workflow`,
 		PHASE_HISTORY: (id: string | number) => `/cases/${id}/phase-history`,
+		LEGACY_SOURCE: (id: string | number) => `/cases/${id}/legacy-source`,
 		OCR_UPLOAD: "/cases/ocr-upload",
 		POLICE_FORM: (id: string | number) => `/cases/${id}/police-form`,
 		// Priority 3 form endpoints (a case contains one or more forms)

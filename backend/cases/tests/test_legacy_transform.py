@@ -206,7 +206,34 @@ class TestOfficerRepairs:
             "requesting_officer": self._officer("", ""),
         }
         out = repair_officers(parsed, "Sworn Officer Bexana GARFIELD 0322")
-        assert out["submitting_officer"]["name"] == "Bexana GARFIELD"
+        assert out["submitting_officer"]["name"] == "Bexana Garfield"
+
+    def test_capitals_and_initials_are_cased(self):
+        parsed = {
+            "submitting_officer": self._officer(
+                "G.n. BRACKEN", "Sworn Officer", "PD5977"
+            ),
+            "requesting_officer": self._officer("MCMURTEE", "Detective"),
+        }
+        out = repair_officers(
+            parsed, "Sworn Officer G.N. BRACKEN 5977 on behalf of Det MCMURTEE"
+        )
+        assert out["submitting_officer"]["name"] == "G.N. Bracken"
+        assert out["requesting_officer"]["name"] == "McMurtee"
+
+    def test_mistyped_badge_prefix_is_corrected(self):
+        parsed = {
+            "submitting_officer": self._officer(
+                "Andrew Pinnock", "Sworn Officer", "PD8028"
+            ),
+            "requesting_officer": self._officer(
+                "David Wall", "Sworn Officer", "PF7302"
+            ),
+        }
+        raw = "Sworn Officer PD8028 PINNOCK Andrew on behalf of Sworn Officer PF7302 WALL David"
+        assert (
+            repair_officers(parsed, raw)["requesting_officer"]["badge_id"] == "PD7302"
+        )
 
     def test_split_rank_is_rejoined_and_badge_recovered(self):
         parsed = {
