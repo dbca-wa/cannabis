@@ -1039,7 +1039,7 @@ class LegacySourceRecord(models.Model):
 
 
 class LegacyImportBundle(models.Model):
-    """The uploaded legacy import bundle (see ``etl/bundle.py``).
+    """An uploaded bundle of the old system's records for the legacy import.
 
     Holds the old system's table, which contains personal data, so it is kept
     in the database rather than file storage: it is never given a URL and is
