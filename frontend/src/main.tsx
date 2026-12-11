@@ -1,5 +1,6 @@
 // Sentry - Initialise FIRST before any other code
 import { initSentry } from "./app/sentry";
+import "./app/zod.config";
 initSentry();
 
 import { createRoot, type Root } from "react-dom/client";
