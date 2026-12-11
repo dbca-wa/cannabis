@@ -18,7 +18,7 @@
 WIP
 - 1) Security and App approval: Complete
 - 2) End-User approval: Complete
-- 3) Perform ETL: In progress
+- 3) Perform ETL: In progress (local module)
 
 
 The Cannabis system is a web application developed for DBCA's Herbarium. This application streamlines the documentation and certification of determinations made by Approved Botanists for suspected cannabis specimens, providing legally admissible evidence for law enforcement and court proceedings. The primary users are the finance staff who handle data entry.
