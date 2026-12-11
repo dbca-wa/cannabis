@@ -38,9 +38,10 @@ NEGATIVE_CANNABIS = re.compile(
 )
 UNABLE = re.compile(
     r"\b(?:unable|inable|unabe)\b|not able|could not|cannot|insufficient|"
-    r"\btoo (?:\w+ )?\w+ to (?:be )?identif|not suitable for identification"
+    r"\btoo (?:\w+ )?\w+ to (?:be )?identif|not suitable for identification|"
+    r"\bidentity (?:was|is|were) undetermined"
 )
-DETERIORATED = re.compile(r"decompos|deteriorat|decay|degrad|rotten|mould|mold")
+DETERIORATED = re.compile(r"decompos|deteriorat|decay|degrad|rotten|rotted|mould|mold")
 NOT_CANNABIS_SPECIES = re.compile(
     r"papaver|poppy|catha|khat|psilocybe|malvaceae|not a species"
 )
@@ -51,7 +52,7 @@ POSITIVE_CANNABIS = re.compile(
 IDENTIFICATION = re.compile(
     r"\bidentif|\bunable\b|\binable\b|\bunabe\b|could not|not a species|"
     r"consistent with|not able|cannot|cannabis|insufficient|found not|"
-    r"papaver|poppy|catha|khat|psilocybe|malvaceae|probably|appear"
+    r"papaver|poppy|catha|khat|psilocybe|malvaceae|probably|appear|undetermined"
 )
 OWN_VERB = re.compile(
     r"identif|\bunable\b|\binable\b|could not|cannot|not able|confirm|found|appear"
@@ -137,9 +138,20 @@ def classify_sentence(sentence: str) -> Optional[str]:
     return None
 
 
+# "I identified the plants in bags T1, T2 as Cannabis sativa and resealed them
+# in ..." or "..., which was resealed in ...": the identification comes first.
+SEALING_TAIL = re.compile(
+    r",?\s+(?:and (?:were |was )?resealed|which (?:was|were) resealed)\b.*$",
+    re.IGNORECASE,
+)
+
+
 def identification_sentences(narrative: str) -> List[str]:
     sentences = []
     for sentence in split_sentences(narrative):
+        head = SEALING_TAIL.sub("", sentence)
+        if head != sentence and re.search(r"\bidentified\b", head, re.IGNORECASE):
+            sentence = head
         lowered = sentence.lower()
         if SEALING.search(lowered) and not UNABLE.search(lowered):
             continue

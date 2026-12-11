@@ -190,6 +190,29 @@ class TestSectionB:
         assert dets == {"T10001": "cannabis_sativa", "T10002": "cannabis_sativa"}
 
 
+class TestIdentificationSentences:
+    def test_identification_that_runs_on_into_the_resealing(self):
+        narrative = (
+            "I identified the plants in bags T10001, T10002 as Cannabis sativa and "
+            "resealed them in new movement bags, tag numbers N1001, N1002. The "
+            "material in bag number T10003 could not be identified as it had rotted."
+        )
+        dets, _, _ = determine_bags(narrative, ["T10001", "T10002", "T10003"])
+        assert dets == {
+            "T10001": "cannabis_sativa",
+            "T10002": "cannabis_sativa",
+            "T10003": "degraded",
+        }
+
+    def test_identity_undetermined_is_inconclusive(self):
+        narrative = (
+            "I identified the items tagged T10001 as Cannabis sativa. The items "
+            "tagged as T10002 were stems only and their identity was undetermined."
+        )
+        dets, _, _ = determine_bags(narrative, ["T10001", "T10002"])
+        assert dets == {"T10001": "cannabis_sativa", "T10002": "inconclusive"}
+
+
 class TestTagsAndBags:
     def test_bare_number_in_a_prefixed_list_regains_its_prefix(self):
         assert restore_dropped_prefixes("T31941, T31942, 31943, T31944") == (

@@ -186,7 +186,7 @@ def content_types(description: str) -> List[str]:
 
 STATEMENT = re.compile(
     r"identif|unable|inable|unabe|could not|cannot|not able|confirm|found not|"
-    r"probably|appear|observed|not a species|not cannabis|did not contain"
+    r"probably|appear|observed|not a species|not cannabis|did not contain|undetermined"
 )
 
 
@@ -205,17 +205,24 @@ def result_classes(narrative: str) -> Set[str]:
         if re.search(r"resealed|subsample|handed over", low) and not re.search(
             r"unable|inable|unabe|could not", low
         ):
-            continue
+            # An identification that runs on into the resealing still counts.
+            head = re.split(r",? (?:and|which (?:was|were)) resealed", low)[0]
+            if head == low or "identified" not in head:
+                continue
+            low = head
         if re.search(r"not (be )?cannabis|found not to be|did not contain", low):
             classes.add("not_cannabis")
         elif re.search(
             r"unable|inable|unabe|could not|cannot|insufficient|not able|"
-            r"too [a-z ]{3,20} to (be )?identif|not suitable for identification",
+            r"too [a-z ]{3,20} to (be )?identif|not suitable for identification|"
+            r"identity (was|is|were) undetermined",
             low,
         ):
             classes.add(
                 "degraded"
-                if re.search(r"decompos|deteriorat|decay|degrad|rotten|mould", low)
+                if re.search(
+                    r"decompos|deteriorat|decay|degrad|rotten|rotted|mould", low
+                )
                 else "inconclusive"
             )
         elif re.search(
