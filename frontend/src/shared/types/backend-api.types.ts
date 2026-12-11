@@ -120,7 +120,7 @@ export interface User {
 	is_staff: boolean;
 	is_active: boolean;
 	is_superuser: boolean;
-	/** Maintainer of the app: may run system tasks such as the legacy import */
+	/** Maintainer of the app: may run system tasks */
 	is_maintainer?: boolean;
 	is_legacy: boolean;
 	requires_password_change: boolean;

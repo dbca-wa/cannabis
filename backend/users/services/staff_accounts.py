@@ -114,7 +114,7 @@ def find_placeholder(given_names: str, last_name: str):
     ignored). Two placeholders with the same name are ambiguous, so neither is
     returned and a new account is made instead.
     """
-    from cases.legacy_import.names import person_key
+    from common.utils.person_names import person_key
 
     key = person_key(given_names, last_name)
     if not key:

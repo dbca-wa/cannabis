@@ -226,21 +226,6 @@ class TestProvisionStaff:
         )
         assert "1 past cases" in result.detail
 
-    def test_the_import_then_reuses_the_prepared_account(self, admin_user):
-        from cases.legacy_import.resolvers import BotanistResolver
-
-        with patch(SEND):
-            provision_staff(
-                [StaffSpec.parse("jo.marsh@example.gov.au:botanist")], admin_user
-            )
-        import_user = User.objects.create(
-            email="legacy-import@system.invalid", is_active=False
-        )
-
-        resolved = BotanistResolver(import_user).resolve("MARSH, Jo")
-
-        assert resolved.email == "jo.marsh@example.gov.au"
-
     def test_is_safe_to_run_again(self, admin_user, botanist_user):
         specs = [
             StaffSpec.parse(f"{botanist_user.email}:botanist"),

@@ -81,11 +81,9 @@ uploads/
 backend/media/
 backend/files/
 
-# ETL: the code is tracked; all data (source rows, transformed records,
-# reports, screenshots) holds personal information and must never be committed.
-backend/etl/data/
-backend/etl/**/debug.txt
-backend/etl/**/transformation_logs.txt
+# The one-off import of the old system's records is kept locally only: its
+# code and data hold personal information and must never be committed.
+backend/etl/
 
 # Build artifacts (generated files)
 staticfiles/
@@ -93,8 +91,6 @@ staticfiles/
 # Raw data (source files, not generated)
 public/data/raw/
 
-# ETL raw data (large CSV files)
-backend/etl/data/raw/
 
 # Large binary files
 *.pdf
