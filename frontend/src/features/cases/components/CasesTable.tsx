@@ -31,6 +31,7 @@ import {
 import { useServerPagination } from "@/shared/hooks/data/useServerPagination";
 import { casesSearchStore } from "@/app/stores/derived/cases-search.store";
 import { useCases } from "../hooks/useCases";
+import { LegacySourceTooltip } from "./LegacySourceTooltip";
 import { getPhaseBadgeClass } from "../utils/cases.utils";
 import { formatDate } from "@/shared/utils/date.utils";
 
@@ -546,6 +547,12 @@ export const CasesTable = observer(
 													>
 														{caseObj.case_number}
 													</Link>
+													{caseObj.is_legacy && (
+														<LegacySourceTooltip
+															caseId={caseObj.id}
+															caseNumber={caseObj.case_number}
+														/>
+													)}
 												</div>
 												<div className="text-[12px] text-muted-foreground">
 													ID: {caseObj.id}

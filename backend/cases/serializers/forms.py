@@ -16,6 +16,52 @@ def _scanned_image_url(serializer, obj):
     return image.url
 
 
+# The old certificate's own text, in the order the Access form showed it, so a
+# person can settle a bag's result from what was certified.
+LEGACY_SOURCE_COLUMNS = (
+    "Certificate Number",
+    "Receipt Date",
+    "Certification Date",
+    "Approved Botanist",
+    "Police Reference Number",
+    "Police Officer",
+    "Defendant",
+    "Quantity of Bags",
+    "Tag Number",
+    "Description",
+    "Result",
+    "Other Matters",
+    "New Bag Numbers",
+    "Quantity Sub Sampled",
+    "Location",
+    "Comments",
+)
+
+
+def legacy_source_columns(source_row):
+    """The non-blank columns of an Access row as label and value pairs."""
+    row = source_row or {}
+    return [
+        {"label": column, "value": str(row.get(column) or "").strip()}
+        for column in LEGACY_SOURCE_COLUMNS
+        if str(row.get(column) or "").strip()
+    ]
+
+
+class LegacySourceRecordSerializer(serializers.ModelSerializer):
+    """An old system row, as shown when looking back at an imported case."""
+
+    columns = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LegacySourceRecord
+        fields = ["id", "certificate_number", "columns"]
+        read_only_fields = fields
+
+    def get_columns(self, obj):
+        return legacy_source_columns(obj.source_row)
+
+
 class Priority3FormTinySerializer(serializers.ModelSerializer):
     """Lightweight Priority 3 form serialiser for nesting in case listings.
 
@@ -115,27 +161,6 @@ class Priority3FormSerializer(serializers.ModelSerializer):
             "legacy_certified_date",
         ]
 
-    # The old certificate's own text, in the order the Access form showed it,
-    # so a person can settle a bag's result from what was certified.
-    LEGACY_SOURCE_COLUMNS = (
-        "Certificate Number",
-        "Receipt Date",
-        "Certification Date",
-        "Approved Botanist",
-        "Police Reference Number",
-        "Police Officer",
-        "Defendant",
-        "Quantity of Bags",
-        "Tag Number",
-        "Description",
-        "Result",
-        "Other Matters",
-        "New Bag Numbers",
-        "Quantity Sub Sampled",
-        "Location",
-        "Comments",
-    )
-
     def get_legacy_source(self, obj):
         """The Access row behind an imported form, or None for app forms."""
         if not obj.legacy_certificate_number:
@@ -145,12 +170,7 @@ class Priority3FormSerializer(serializers.ModelSerializer):
         ).first()
         if record is None:
             return None
-        row = record.source_row or {}
-        return [
-            {"label": column, "value": str(row.get(column) or "").strip()}
-            for column in self.LEGACY_SOURCE_COLUMNS
-            if str(row.get(column) or "").strip()
-        ]
+        return legacy_source_columns(record.source_row)
 
     def get_scanned_image_url(self, obj):
         return _scanned_image_url(self, obj)

@@ -80,3 +80,27 @@ class TestOldCertificateRecord:
         assert response.status_code in (200, 202), response.content
         assessment.refresh_from_db()
         assert assessment.determination == "inconclusive"
+
+
+class TestCaseLegacySource:
+    def test_lists_each_access_row_of_the_case_in_number_order(self, admin_client):
+        case, _ = _legacy_case("mixed", "999")
+        LegacySourceRecord.objects.create(
+            certificate_number="1000",
+            source_row={"Certificate Number": "1000", "Result": "Not Cannabis."},
+            transformed={},
+            case=case,
+        )
+        rows = admin_client.get(f"/api/v1/cases/{case.pk}/legacy-source").json()
+        assert [r["certificate_number"] for r in rows] == ["999", "1000"]
+        fields = {c["label"]: c["value"] for c in rows[1]["columns"]}
+        assert fields == {"Certificate Number": "1000", "Result": "Not Cannabis."}
+
+    def test_app_cases_have_no_rows(self, admin_client):
+        case = CaseFactory()
+        assert admin_client.get(f"/api/v1/cases/{case.pk}/legacy-source").json() == []
+
+    def test_requires_app_access(self, client):
+        case, _ = _legacy_case("mixed")
+        response = client.get(f"/api/v1/cases/{case.pk}/legacy-source")
+        assert response.status_code in (401, 403)

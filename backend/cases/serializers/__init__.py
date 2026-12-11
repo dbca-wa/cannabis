@@ -27,6 +27,7 @@ from .dashboard import (  # noqa: F401
 )
 from .drafts import CaseDraftSerializer  # noqa: F401
 from .forms import (  # noqa: F401
+    LegacySourceRecordSerializer,
     Priority3FormSerializer,
     Priority3FormTinySerializer,
 )
@@ -55,6 +56,7 @@ __all__ = [
     "InvoiceRaisedSerializer",
     "PendingAttentionSerializer",
     "PoliceOfficerTinySerializer",
+    "LegacySourceRecordSerializer",
     "Priority3FormSerializer",
     "Priority3FormTinySerializer",
     "SectionCTemplateCreateSerializer",

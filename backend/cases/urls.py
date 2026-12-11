@@ -3,22 +3,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # Legacy import (maintainers only, from the Settings page)
-    path(
-        "legacy-import/bundle",
-        views.LegacyImportBundleView.as_view(),
-        name="legacy_import_bundle",
-    ),
-    path(
-        "legacy-import/runs",
-        views.LegacyImportRunListView.as_view(),
-        name="legacy_import_runs",
-    ),
-    path(
-        "legacy-import/runs/<int:pk>",
-        views.LegacyImportRunDetailView.as_view(),
-        name="legacy_import_run",
-    ),
     # Draft endpoint
     path("drafts", views.CaseDraftView.as_view(), name="case_draft"),
     # Case endpoints
@@ -29,6 +13,11 @@ urlpatterns = [
         name="case_number_check",
     ),
     path("<int:pk>", views.CaseDetailView.as_view(), name="case_detail"),
+    path(
+        "<int:pk>/legacy-source",
+        views.CaseLegacySourceView.as_view(),
+        name="case_legacy_source",
+    ),
     path(
         "<int:pk>/phase-history",
         views.CasePhaseHistoryView.as_view(),
