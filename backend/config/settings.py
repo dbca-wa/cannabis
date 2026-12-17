@@ -229,20 +229,27 @@ if DEBUG:
 else:
     CSRF_TRUSTED_ORIGINS = [f"https://{domain}" for domain in DOMAINS.values()]
 
-# Per-environment cookie name scoping
+# Per-environment cookie name scoping. The session and CSRF cookies are only
+# used by the Django admin; the API authenticates with bearer tokens.
+#
+# In staging and production the names carry the __Host- prefix: browsers then
+# reject the cookie unless it is Secure, has Path=/ and has no Domain
+# attribute, so another site under the parent domain cannot set or overwrite
+# it. Local development runs on plain http, where browsers refuse __Host-
+# cookies, so it keeps unprefixed names.
 CSRF_COOKIE_NAMES = {
     "local": "cannabis_dev_csrf",
     "development": "cannabis_dev_csrf",
-    "staging": "cannabis_test_csrf",
-    "production": "cannabis_csrf",
+    "staging": "__Host-cannabis_test_csrf",
+    "production": "__Host-cannabis_csrf",
 }
 CSRF_COOKIE_NAME = CSRF_COOKIE_NAMES.get(ENVIRONMENT, "cannabis_csrf")
 
 SESSION_COOKIE_NAMES = {
     "local": "cannabis_dev_sessionid",
     "development": "cannabis_dev_sessionid",
-    "staging": "cannabis_test_sessionid",
-    "production": "cannabis_sessionid",
+    "staging": "__Host-cannabis_test_sessionid",
+    "production": "__Host-cannabis_sessionid",
 }
 SESSION_COOKIE_NAME = SESSION_COOKIE_NAMES.get(ENVIRONMENT, "cannabis_sessionid")
 
@@ -279,7 +286,10 @@ if DEBUG:
 if not DEBUG:
     # Since frontend and API share the same origin, and there is a single domain,
     # Cookie domain is intentionally not set — Django defaults to the exact host
-    # (cannabis.dbca.wa.gov.au or cannabis-test.dbca.wa.gov.au).
+    # (cannabis.dbca.wa.gov.au or cannabis-test.dbca.wa.gov.au). The __Host-
+    # cookie names also require that no domain is set and that the path is /.
+    SESSION_COOKIE_PATH = "/"
+    CSRF_COOKIE_PATH = "/"
 
     # SameSite=Lax is appropriate for same-origin (frontend + API on same host)
     CSRF_COOKIE_SAMESITE = "Lax"
