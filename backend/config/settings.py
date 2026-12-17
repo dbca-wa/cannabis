@@ -162,8 +162,11 @@ if not DEBUG:
     DATABASES["default"].update(
         {
             "CONN_MAX_AGE": 60,  # Connection pooling
+            # Replaces any OPTIONS parsed from DATABASE_URL, so set them here
             "OPTIONS": {
                 "connect_timeout": 30,
+                # Refuse unencrypted database connections
+                "sslmode": "require",
                 # "read_timeout": 60, # Invalid in this version
                 # "write_timeout": 60, # Invalid in this version
             },
