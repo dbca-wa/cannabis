@@ -1,2 +1,0 @@
-# No PVCs needed - app uses Azure SDK directly via env vars
-# (AZURE_ACCOUNT_KEY, AZURE_ACCOUNT_NAME, AZURE_CONTAINER in .env)
